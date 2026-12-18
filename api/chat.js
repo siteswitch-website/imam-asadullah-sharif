@@ -52,7 +52,9 @@ module.exports = async (req, res) => {
     const data = await r.json();
     if (!r.ok) return res.status(502).json({ error: (data.error && data.error.message) || "AI error" });
     const text = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").replace(/\*\*?([^*\n]+)\*\*?/g, "$1").replace(/^#+\s*/gm, "").replace(/^\s*[*-]\s+/gm, "• ").trim();
-    const clean = text.replace(/\*\*(.+?)\*\*/g, "$1").replace(/\*([^*\n]+)\*/g, "$1").replace(/^#+\s*/gm, "").replace(/^\s*[-*]\s+/gm, "• ");
+    let clean = text.replace(/\*\*(.+?)\*\*/g, "$1").replace(/\*([^*\n]+)\*/g, "$1").replace(/^#+\s*/gm, "").replace(/^\s*[-*]\s+/gm, "• ");
+    const lastQ = contents[contents.length - 1].parts[0].text;
+    if (!/sal[aā]a?m|assalam|salaam/i.test(lastQ)) clean = clean.replace(/^\s*wa\s*['‘’]?\s*alaikum[^.!\n]*[.!]?\s*/i, "");
     return res.status(200).json({ reply: clean || "Sorry, I could not answer that. Please message the Imam." });
   } catch (e) {
     return res.status(500).json({ error: "AI request failed" });
